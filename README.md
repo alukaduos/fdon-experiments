@@ -6,8 +6,7 @@
 > the ESN upstream-licence question (see `THIRD_PARTY_NOTICES.md` and
 > `experiments/exp06_esn/NOTICE.md`), fill in the `<YEAR> <AUTHOR NAME>`
 > placeholders in `LICENSE`, and complete the items marked
-> `<TO BE VERIFIED BY THE AUTHOR>` throughout this README. The compliance
-> review is kept as `_COMPLIANCE_REVIEW.md`.
+> `<TO BE VERIFIED BY THE AUTHOR>` throughout this README.
 
 Fastformer–DeepONet (FDON) is a lightweight framework for direct multi-step forecasting of noisy chaotic series from a scalar observable: a Fastformer–DeepONet model that decodes a whole future block in one pass as a time-shift operator.
 
