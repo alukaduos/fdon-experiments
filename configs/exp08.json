@@ -1,0 +1,55 @@
+{
+  "schema_version": 2,
+  "experiment": "exp08",
+  "title": "Real-world forecasting (traffic, sunspot, laser, EEG)",
+  "paper": {
+    "section": "4.6",
+    "figures": ["Fig.12"],
+    "tables": ["Tab.D.7", "Tab.D.8", "Tab.D.9", "Tab.D.10", "Table C.6 exp8"]
+  },
+  "data": {
+    "included": false,
+    "sources": "experiments/exp08_real_world/DATA_SOURCES.md",
+    "datasets": ["A1/traffic", "B5/sunspot_zs", "B6/laser_zs", "B8/eeg_zs"],
+    "normalization": "train-only standardization"
+  },
+  "task": {
+    "lookback_horizon": {"traffic": [48, 48], "others": [24, 24]},
+    "label_len": {"traffic": 16, "others": 12}
+  },
+  "embedding": {
+    "traffic": {"d": 12, "tau": 4, "n_token": 4},
+    "others": {"d": 12, "tau": 2, "n_token": 2}
+  },
+  "model": {
+    "name": "wrapped 2-layer FDON",
+    "hidden": [128, 128],
+    "params": {
+      "traffic": 65513,
+      "sunspot_zs_original": 83129,
+      "laser_zs_original": 83129,
+      "eeg_zs_original": 83129,
+      "rerun_E04_E05_E07": 50105
+    }
+  },
+  "training": {
+    "seeds": [2025],
+    "max_epochs": 300,
+    "early_stop_patience": 20,
+    "batch": 128,
+    "lr": 0.001,
+    "optimizer": "Adam",
+    "scheduler": "ReduceLROnPlateau",
+    "scheduler_patience": 10,
+    "min_lr": 0.000001
+  },
+  "frozen_results": {
+    "selected": "results/exp08/任务5_节选_三组合并表.csv",
+    "report_tables": "results/exp08/report_tables.md",
+    "per_run": ["results/exp08/traffic_detail.csv", "results/exp08/sunspot_detail.csv", "results/exp08/laser_detail.csv", "results/exp08/eeg_detail.csv", "results/exp08/E04.csv", "results/exp08/E05.csv", "results/exp08/E07.csv"]
+  },
+  "commands": {
+    "train": "python experiments/exp08_real_world/run_fdon_2l.py --only E04,E05,E07",
+    "verify": "python experiments/exp08_real_world/plot_task5_pareto.py --csv results/exp08/任务5_节选_三组合并表.csv"
+  }
+}

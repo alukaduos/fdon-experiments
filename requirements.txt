@@ -1,0 +1,27 @@
+# FastDON / FDON reproduction environment
+# Verified against the s3gm environment that produced the paper's frozen results.
+# Python 3.9.23 (pip cannot pin the interpreter; use Python 3.9.x)
+
+# Install the CUDA 12.6 PyTorch wheel first (GPU machine):
+#   pip install torch==2.7.1+cu126 --index-url https://download.pytorch.org/whl/cu126
+# On a CPU-only machine, install a CPU build of torch instead and drop the +cu126
+# suffix. CUDA Graph acceleration (exp1/2/5/7/9) requires a CUDA GPU; all scripts
+# have a CPU fallback (slower).
+torch==2.7.1+cu126
+numpy==1.26.3
+matplotlib==3.8.4
+scipy==1.11.4
+einops==0.8.0
+pandas==2.3.1
+scikit-learn==1.6.1
+pytest==8.4.2  # lightweight test suite only
+
+# Notes
+# -----
+# * numpy is deliberately pinned to 1.26.3. numpy 2.x is binary-incompatible with
+#   scipy 1.11.4 ("numpy.dtype size changed" on `from scipy import stats`).
+# * einops is imported by Fastformer; pandas and scikit-learn are imported by the
+#   real-data and statistics scripts. Do not remove them.
+# * Hardware used for the timing numbers in the paper (Appendix B):
+#   Intel i9-13900HX, NVIDIA RTX 4080 (laptop), 32 GB RAM, Windows 11.
+#   Wall-clock comparisons depend on hardware; see README "Reproducibility scope".

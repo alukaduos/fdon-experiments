@@ -1,0 +1,48 @@
+{
+  "schema_version": 2,
+  "experiment": "exp04",
+  "title": "Shallow Deepened FDON, three Lyapunov scales (MG)",
+  "paper": {
+    "section": "4.3.1",
+    "figures": ["Fig.8"],
+    "tables": ["Table C.6 exp4"],
+    "reported": {"full_window_nrmse": 0.06, "divergence_LS": 20.6}
+  },
+  "data": {
+    "system": "mg",
+    "file": "data/synthetic/mg_data.npz",
+    "trajectory_split": {"train": "trajs[0:40]", "val": "trajs[40:44]", "test": "trajs[44:48]"},
+    "noise": 0.0
+  },
+  "task": {"lookback": 588, "horizon": 588, "scale": 3},
+  "embedding": {"d": 28, "tau_init": 21, "tau_eff": 21.2079, "n_token": 21, "learn_tau": true, "LS_steps": 200},
+  "model": {
+    "name": "FDONMG (no wrap)",
+    "params": 1027158,
+    "branch_hidden": [256, 256, 256, 256, 256],
+    "trunk_hidden": [256, 256, 256, 256, 256],
+    "no_embed": false,
+    "no_fastformer": false,
+    "implementation": "fdon/mg_model.py"
+  },
+  "training": {
+    "seeds": [20261101],
+    "max_epochs": 600,
+    "early_stop_patience": 30,
+    "batch": 128,
+    "lr": 0.001,
+    "optimizer": "Adam",
+    "ema": 0.0,
+    "stride": 4,
+    "best_epoch": 593
+  },
+  "checkpoint": "weights/exp04/mg3ls_full_seed20261101.pt",
+  "frozen_results": {
+    "metrics": "results/exp04/eval_mg3ls_full_20261101.json",
+    "verified": {"nrmse_full_window": 0.0773652643813091, "div_LS": 20.58}
+  },
+  "commands": {
+    "train": "python experiments/exp04_mg_3ls/train_mg3ls.py --name mg3ls_full --scale 3 --seed 20261101 --ckpt-dir weights/exp04",
+    "verify": "python -c \"import json;d=json.load(open('results/exp04/eval_mg3ls_full_20261101.json'));print(d['tau_eff'],d['nrmse_full_window'],d['rollout']['div_LS'])\""
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "schema_version": 2,
+  "experiment": "exp02",
+  "title": "Short Lorenz forecast (wrapped FDON, 1 LS)",
+  "paper": {
+    "section": "4.1.2",
+    "figures": ["Fig.6"],
+    "tables": ["Table C.6 exp2"],
+    "reported": {"nrmse_noisefree": 0.0321, "nrmse_noisy10": 0.2426}
+  },
+  "data": {
+    "system": "lorenz",
+    "file": "data/synthetic/lorenz_data.npz",
+    "trajectory_split": {"train": "trajs[0:32]", "val": "trajs[32:36]", "test": "trajs[36:40]"},
+    "noise_levels": [0.0, 0.1],
+    "stride_train": 3,
+    "stride_eval": 3
+  },
+  "task": {"lookback": 36, "horizon": 36},
+  "embedding": {"d": 12, "tau": 3, "n_token": 3, "LS_steps": 37},
+  "model": {
+    "name": "FDON",
+    "params": 42197,
+    "branch_hidden": [128],
+    "trunk_hidden": [128],
+    "in_fnn": [128, 128],
+    "out_fnn": [128],
+    "implementation": "fdon/model.py"
+  },
+  "training": {
+    "seeds": [2025],
+    "epochs": 400,
+    "patience": 20,
+    "batch": 128,
+    "lr": 0.001,
+    "optimizer": "Adam",
+    "scheduler": "ReduceLROnPlateau",
+    "cuda_graph": false,
+    "frozen_epochs": {"lorenz_noisefree": 400, "lorenz_scan_0.1": 113}
+  },
+  "checkpoints": {
+    "noisefree": "weights/exp02/lorenz_noisefree_seed2025.pt",
+    "noisy10": "weights/exp02/lorenz_scan_0.1_seed2025.pt"
+  },
+  "frozen_results": {
+    "csv": ["results/exp02/lorenz_noisefree.csv", "results/exp02/lorenz_scan_0.1.csv"],
+    "predictions": ["results/exp02/pred_lorenz_noisefree_seed2025.npz", "results/exp02/pred_lorenz_scan_0.1_seed2025.npz"],
+    "verified_nrmse": {"noisefree": 0.032132, "noisy10": 0.242627}
+  },
+  "commands": {
+    "train": "python -m fdon.train --name lorenz_noisefree --system lorenz --noise 0 --seeds 2025 --epochs 400 --ckpt-dir weights/exp02",
+    "verify": "python -c \"import csv;print([(r['n_params'],r['nrmse']) for r in csv.DictReader(open('results/exp02/lorenz_noisefree.csv'))])\""
+  }
+}

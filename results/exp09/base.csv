@@ -1,0 +1,2 @@
+config,seed,epochs,train_time,best_val,n_params,mae,mse,rmse,nmse,nrmse
+base,2025,165,98.97,9.436985,73405,1.792676,10.83315,3.291375,0.174364,0.417569

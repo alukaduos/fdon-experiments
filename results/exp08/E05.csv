@@ -1,0 +1,2 @@
+dataset,model,seed,epochs,train_time,epoch_time,best_val,n_params,mse_mean,mse_std,nrmse_mean,nrmse_std,mse_overall,nrmse_overall
+laser_zs,FDON,2025,204,40.79,0.1999,0.076236,50105,0.028226,0.087266,0.102606,0.138529,0.028226,0.172377

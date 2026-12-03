@@ -1,0 +1,2 @@
+dataset,model,seed,epochs,train_time,epoch_time,best_val,n_params,mse_mean,mse_std,nrmse_mean,nrmse_std,mse_overall,nrmse_overall
+eeg_zs,FDON,2025,24,4.58,0.1907,0.585916,50105,0.858741,0.640961,0.865735,0.311909,0.858741,0.920197

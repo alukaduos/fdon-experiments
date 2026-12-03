@@ -1,0 +1,13 @@
+==============================================================================
+Task1 unified 24-traj comparison — paired t-test (vs FDON-opt)
+==============================================================================
+FDON-opt vs LSTM        : n=20  dMSE=+0.002  t=  0.02  p=0.9871  n.s.
+FDON-opt vs GRU         : n=20  dMSE=-0.062  t= -0.55  p=0.5859  n.s.
+FDON-opt vs TCN         : n=20  dMSE=-3.515  t=-18.22  p=0.0000  ***
+FDON-opt vs NBEATS      : n=20  dMSE=-1.587  t=-10.80  p=0.0000  ***
+FDON-opt vs iTransformer: n=20  dMSE=-8.599  t=-41.10  p=0.0000  ***
+FDON-opt vs TimeXer     : n=20  dMSE=-8.543  t=-44.29  p=0.0000  ***
+FDON-opt vs TimesNet    : n= 5  dMSE=-7.053  t=-32.72  p=0.0000  ***
+
+Note: TimesNet only 5 seeds (2025/2030/2035/2040/2044), others 20 seeds.
+TimesNet vs FDON-opt uses the same 5 seeds (paired).

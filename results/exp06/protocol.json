@@ -1,0 +1,126 @@
+{
+  "purpose": "task-3 supplement 2: Deepened FDON-nowrap vs a re-fitted window ESN, 5 closed-loop rolls, stepwise error growth",
+  "companion": "esn_vs_fdon/ (FDON_3ls vs a whole-trajectory ESN, 3 rolls)",
+  "fairness": "STRICT for data, inputs and scoring: both models consume exactly the same 196 real steps before each origin; same data split, same origins, same ground truth, same 980-step scoring horizon. Training budgets are NOT matched: FDON-nowrap used 600 Adam epochs over 196,120 windows per epoch, the ESN used 19,640 windows in one closed-form Ridge fit.",
+  "data_source_A": "old2/old/data/mg_data.npz (exact dataset that trained FDON-nowrap; also used to re-fit the ESN)",
+  "train_split": "trajs[0:40]",
+  "val_split": "trajs[40:44] (FDON early stopping / ESN Ridge penalty)",
+  "test_split_A": "trajs[44:48] (4 zero-shot trajectories)",
+  "data_source_B": "old2/data/mg_test_closed.npz (16 fresh zero-shot trajectories, seed 20261105); origins frozen in results/closed10_nrmse_curves_nowrap.npz",
+  "global_std_A": 0.22637,
+  "global_std_B": 0.226462,
+  "LS_steps": 200,
+  "lookback_warmup": 196,
+  "horizon_per_roll": 196,
+  "n_rolls": 5,
+  "total_steps": 980,
+  "total_LS": 4.9,
+  "n_origins_A": 8,
+  "origins_A": [
+    196,
+    2885,
+    5574,
+    8263,
+    10952,
+    13641,
+    16330,
+    19020
+  ],
+  "n_origins_B": 10,
+  "origins_B": [
+    196,
+    2178,
+    4161,
+    6144,
+    8126,
+    10109,
+    12092,
+    14074,
+    16057,
+    18040
+  ],
+  "metric": "stepwise NRMSE = per-step RMSE over origins / global std; mean +- s.d. across test trajectories",
+  "fdon": {
+    "display_name": "Deepened FDON-nowrap",
+    "checkpoint": "mg1ls_full_seed20261101.pt",
+    "class_name": "old2/old/mg_model.py::FDONMG",
+    "params": 619086,
+    "best_epoch": 599,
+    "tau_eff": 7.2846,
+    "best_val": 1.7958760736291879e-06,
+    "L": 196,
+    "H": 196,
+    "wrap_structure": false,
+    "wrap_note": "no don.in_fnn / don.out_fnn in state_dict; the wrapped 886,486-param model is a different checkpoint",
+    "retrained": false,
+    "cuda_graph": "not applicable: weights loaded as-is, no re-training",
+    "inference": "one forward pass -> 196 steps; feedback for 5 rolls"
+  },
+  "esn": {
+    "display_name": "ESN (window-refit)",
+    "source": "re-fitted here on trajs[0:40] / trajs[40:44]",
+    "class_name": "esn_window_model.py::WindowDeepESN",
+    "reference": "case2_compare/paper1/Echo_State_Chaotic_Time-Series/lorenz_recur_esn_3.py::DeepESNRollingForecaster",
+    "hparams": {
+      "res_size1": 500,
+      "res_size2": 500,
+      "rho1": 0.9,
+      "rho2": 0.9,
+      "input_scale": 1.0,
+      "inter_scale": 1.0,
+      "alpha1": 0.1,
+      "alpha2": 0.1,
+      "lookback": 196,
+      "seed": 2025
+    },
+    "reg_lambda": 1e-06,
+    "retrained": true,
+    "fit_unit": "independent 196-step real-history window -> zero-state reservoir warm-up -> Ridge one-step map, continued under teacher forcing for 196 true steps",
+    "stride": 40,
+    "block": 2048,
+    "teacher_steps": 196,
+    "teacher_forcing_rationale": "a readout fitted on only the terminal warm-up state of each window diverges in free-run; teacher forcing broadens the state distribution seen by the Ridge fit along the true trajectory and is necessary but NOT sufficient for stable free-run (no attractor-confinement guarantee; exposure bias remains). It uses future ground truth over the same 196-step horizon as FDON-nowrap's training labels, but as a sequential drive rather than parallel labels, and adds no inference-time information",
+    "rationale": "the previously frozen ESN was fitted on synchronised states (washout=588); with only 196 real steps its first-step error is ~1.7, a train/test mismatch artefact. Re-fitting on 196-step windows aligns fit and inference.",
+    "inference": "1-step autoregressive feedback after the shared 196-step history, no clamping, no noise"
+  },
+  "verification": {
+    "teacher_forced_1LS": {
+      "n_windows": 3768,
+      "replay": 0.005954105593605503,
+      "frozen": 0.005956709788416359,
+      "abs_diff": 2.6041948108564833e-06
+    },
+    "old_esn_warmup_sweep": {
+      "note": "old ESN (washout=588 whole-trajectory fit)",
+      "n_origins": 4,
+      "rows": [
+        {
+          "warmup_steps": 196,
+          "step1_nrmse": 3.03654
+        },
+        {
+          "warmup_steps": 300,
+          "step1_nrmse": 0.16635
+        },
+        {
+          "warmup_steps": 392,
+          "step1_nrmse": 0.04622
+        },
+        {
+          "warmup_steps": 500,
+          "step1_nrmse": 0.00599
+        },
+        {
+          "warmup_steps": 588,
+          "step1_nrmse": 0.00454
+        }
+      ]
+    },
+    "new_esn_step1_consistency": {
+      "step1_nrmse": 0.00952,
+      "n_samples": 32
+    },
+    "ten_roll_replay_max_abs_diff": 1.9714551768856836e-08
+  },
+  "caveat": "FDON-nowrap decodes all 196 steps in one pass (no error feedback within the window); the ESN feeds back every single step. Inputs and data are strictly matched, but the two native inference paradigms are not step-identical closed loops. Training budgets also differ (600 Adam epochs versus one closed-form Ridge fit)."
+}

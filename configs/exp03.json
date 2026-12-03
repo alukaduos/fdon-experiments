@@ -1,0 +1,39 @@
+{
+  "schema_version": 2,
+  "experiment": "exp03",
+  "title": "Closed-loop error growth under injected noise",
+  "paper": {
+    "section": "4.2",
+    "figures": ["Fig.7"],
+    "tables": ["Table C.6 exp3"],
+    "reported": {"protocol": "closed-loop stepwise NRMSE; no smoothing; no noise reinjection"}
+  },
+  "data": {
+    "systems": [
+      {"system": "mg", "file": "data/synthetic/mg_data.npz", "lookback": 196, "horizon": 196, "d": 28, "tau": 7, "LS_steps": 200, "n_rolls_per_horizon": 4, "params": 360149},
+      {"system": "lorenz", "file": "data/synthetic/lorenz_data.npz", "lookback": 36, "horizon": 36, "d": 12, "tau": 3, "LS_steps": 37, "n_rolls_per_horizon": 3, "params": 42197}
+    ],
+    "test_trajectories": 4,
+    "starts_per_trajectory": 16,
+    "starts_total": 64,
+    "noise_levels": [0.0, 0.01, 0.03, 0.05, 0.1, 0.15, 0.2]
+  },
+  "task": {"closed_loop": true, "lookback_horizon_by_system": {"mg": [196, 196], "lorenz": [36, 36]}},
+  "model": {"name": "FDON from exp01/exp02", "params_by_system": {"mg": 360149, "lorenz": 42197}},
+  "training": {
+    "seeds": [2025],
+    "optimizer": "Adam",
+    "lr": 0.001,
+    "batch": 128,
+    "patience": 20,
+    "scheduler": "ReduceLROnPlateau",
+    "noise_scan": [0.01, 0.03, 0.05, 0.1, 0.15, 0.2]
+  },
+  "frozen_results": {
+    "curves": ["results/exp03/mg_a4_growth_curves.npz", "results/exp03/lorenz_a4_growth_curves.npz"],
+    "noise_free_ckpt": "weights/exp01/mg_noisefree_w256_seed2025.pt"
+  },
+  "commands": {
+    "verify": "python -c \"import numpy as np;z=np.load('results/exp03/mg_a4_growth_curves.npz');print(z['levels'],z['n_rolls'],z['nr_sigma_0_20'][-1])\""
+  }
+}

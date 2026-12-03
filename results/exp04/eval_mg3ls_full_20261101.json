@@ -1,0 +1,51 @@
+{
+ "name": "mg3ls_full",
+ "seed": 20261101,
+ "cfg": {
+  "lookback": 588,
+  "horizon": 588,
+  "d": 28,
+  "tau_init": 21,
+  "learn_tau": true,
+  "no_embed": false,
+  "no_fastformer": false,
+  "n_params": null
+ },
+ "tau_eff": 21.207902908325195,
+ "LS": 200,
+ "nrmse_1ls": 0.05375242054594982,
+ "nrmse_full_window": 0.0773652643813091,
+ "nrmse_at": {
+  "50": 0.04832084381351517,
+  "100": 0.05117414565739876,
+  "200": 0.05375242054594982,
+  "400": 0.07943536990024874,
+  "588": 0.1787372415785836
+ },
+ "vpt_03_LS": 2.94,
+ "vpt_05_LS": 2.94,
+ "vpt_03_steps": 588,
+ "vpt_05_steps": 588,
+ "growth": {
+  "r2_linear": 0.7796880514212915,
+  "r2_exp": 0.8588827539529507,
+  "exp_rate_per_step": 0.001847148536060003,
+  "lin_slope_per_step": 0.00014513731212054798,
+  "exp_e_fold_steps": null
+ },
+ "rollout": {
+  "n_iters": 10,
+  "div_iter": 7,
+  "n_steps": 4704,
+  "div_steps": 4116,
+  "div_LS": 20.58,
+  "pointwise_nrmse_final": 44758.6171875,
+  "spec_log_dist": 22.93708479007722,
+  "ks": 0.18516156462585034,
+  "on_attractor_rate": 0.6437074829931972,
+  "nn_dist_norm": 3329.559505667387,
+  "std_ratio": 7850.120993176792,
+  "clipped_div_iter": 10,
+  "clipped_div_LS": 29.4
+ }
+}

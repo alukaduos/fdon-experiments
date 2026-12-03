@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fdon-chaos-forecasting"
+version = "1.0.0"
+description = "Fastformer-DeepONet for direct multi-step forecasting of noisy chaotic series from a scalar observable"
+readme = "README.md"
+requires-python = ">=3.9,<3.10"
+license = { text = "MIT" }
+authors = [{ name = "<AUTHOR NAME>", email = "<AUTHOR EMAIL>" }]
+dependencies = [
+  "torch==2.7.1+cu126",
+  "numpy==1.26.3",
+  "matplotlib==3.8.4",
+  "scipy==1.11.4",
+  "einops==0.8.0",
+  "pandas==2.3.1",
+  "scikit-learn==1.6.1",
+]
+
+[tool.setuptools]
+packages = ["fdon"]
+
+# NOTE: fill in author name/email before release. The `+cu126` torch wheel needs
+# the CUDA index URL (see requirements.txt); CPU users should install a CPU
+# torch build and drop the suffix. The ESN files are adapted from an unlicensed
+# upstream repository — see THIRD_PARTY_NOTICES.md before public release.

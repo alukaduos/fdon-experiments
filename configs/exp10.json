@@ -1,0 +1,55 @@
+{
+  "schema_version": 2,
+  "experiment": "exp10",
+  "title": "Delay-embedding (L, tau) sweep on Lorenz",
+  "paper": {
+    "section": "4.7.2",
+    "figures": ["Fig.14"],
+    "tables": ["Tab.5", "Table C.6 exp10"],
+    "reported": {"peak_gain": {"L": 72, "tau": 5, "relative_pct": 2.43}}
+  },
+  "data": {
+    "system": "lorenz",
+    "rho": 28.0,
+    "noise": 0.1,
+    "trajectory_counts": {"train": 6, "val": 2},
+    "discard_transient": 1000
+  },
+  "task": {
+    "lookbacks": [24, 36, 60, 72, 96, 120, 144],
+    "horizon": 36,
+    "tau_grid": {
+      "24": [1, 2],
+      "36": [1, 2, 3],
+      "60": [1, 2, 3, 5],
+      "72": [1, 2, 3, 5],
+      "96": [1, 2, 3, 5, 8],
+      "120": [1, 2, 3, 5, 8],
+      "144": [1, 2, 3, 5, 8, 12]
+    },
+    "n_configs": 29
+  },
+  "embedding": {"d": 12, "tau": "staircase by L", "m": 12},
+  "model": {
+    "name": "FDON (delay-embedding sweep)",
+    "params_by_L": {"24": 71137, "36": 73405, "60": 78805, "72": 81937, "96": 89065, "120": 97345, "144": 106777}
+  },
+  "training": {
+    "seeds": [2025, 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034],
+    "max_epochs": 300,
+    "early_stop_patience": 30,
+    "batch": 128,
+    "lr": 0.001,
+    "optimizer": "Adam",
+    "stride": 3
+  },
+  "frozen_results": {
+    "detail": "results/exp10/lorenz_fixed_tau_sweep_7L.csv",
+    "summary": "results/exp10/lorenz_fixed_tau_sweep_7L_summary.csv",
+    "audit": "results/exp10/lorenz_fixed_tau_sweep_7L_audit.csv"
+  },
+  "commands": {
+    "train": "python experiments/exp10_delay_sweep/lorenz_fixed_tau_sweep_7L.py",
+    "verify": "python experiments/exp10_delay_sweep/audit_fixed_tau_sweep_7L.py --csv results/exp10/lorenz_fixed_tau_sweep_7L.csv --stdout-only"
+  }
+}

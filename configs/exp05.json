@@ -1,0 +1,55 @@
+{
+  "schema_version": 2,
+  "experiment": "exp05",
+  "title": "Deepened FDON one-LS closed-loop rollouts and attractor fidelity (MG)",
+  "paper": {
+    "section": "4.3.2",
+    "figures": ["Fig.9"],
+    "tables": ["Tab.1", "Table C.6 exp5"],
+    "reported": {"VPT_0.5_LS": {"task1": 4.13, "deepened": 3.83, "nowrap": 5.09}}
+  },
+  "data": {
+    "system": "mg",
+    "file": "data/synthetic/mg_data.npz",
+    "test_file": "data/synthetic/mg_test_closed.npz",
+    "test_trajectories": 16,
+    "starts_per_trajectory": 10,
+    "noise": 0.0
+  },
+  "task": {"lookback": 196, "horizon": 196, "rolls": 10, "roll_len": 196, "total_steps": 1960},
+  "embedding": {"d": 28, "tau": 7, "tau_init": 7, "n_token": 7, "LS_steps": 200},
+  "model": {
+    "names": ["Task-1 FDON", "Deepened FDON", "Deepened FDON-nowrap"],
+    "params": {"task1_fdon": 360149, "deepened_wrap": 886486, "deepened_nowrap": 619086},
+    "branch_hidden": [256, 256, 256, 256, 256],
+    "trunk_hidden": [256, 256, 256, 256, 256],
+    "wrapped_in_fnn": [256, 256],
+    "wrapped_out_fnn": [256]
+  },
+  "training": {
+    "seeds": [20261101],
+    "max_epochs": 600,
+    "early_stop_patience": 30,
+    "batch": 128,
+    "lr": 0.001,
+    "optimizer": "Adam",
+    "stride": 4,
+    "cuda_graph": true,
+    "vpt_thresholds": [0.1, 0.3, 0.5, 1.0],
+    "attractor_support": "160x160 bins over [-0.5,2.5], >=3 true points"
+  },
+  "checkpoints": {
+    "task1": "weights/exp01/mg_noisefree_w256_seed2025.pt",
+    "deepened_wrap": "weights/exp05/deepened_FDON_wrap_seed20261101.pt",
+    "nowrap": "weights/exp05/mg1ls_full_seed20261101.pt"
+  },
+  "frozen_results": {
+    "metrics": "results/exp05/closed10_3models_summary.json",
+    "curves": ["results/exp05/closed10_nrmse_curves.npz", "results/exp05/closed10_nrmse_curves_nowrap.npz"],
+    "caveat": "nowrap 10-roll curve has frozen npz but no generation script in the package"
+  },
+  "commands": {
+    "train": "python experiments/exp05_closed10/train_deepened_wrap.py --name deepened_FDON_wrap --seed 20261101",
+    "verify": "python -c \"import json;d=json.load(open('results/exp05/closed10_3models_summary.json'))['models'];print({k:round(v['vpt_mean_ls'][2],2) for k,v in d.items()})\""
+  }
+}

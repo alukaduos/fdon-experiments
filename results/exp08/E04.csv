@@ -1,0 +1,2 @@
+dataset,model,seed,epochs,train_time,epoch_time,best_val,n_params,mse_mean,mse_std,nrmse_mean,nrmse_std,mse_overall,nrmse_overall
+sunspot_zs,FDON,2025,53,2.49,0.047,0.25972,50105,0.244272,0.273471,0.449672,0.247109,0.244272,0.513019

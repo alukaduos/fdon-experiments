@@ -1,0 +1,56 @@
+{
+  "schema_version": 2,
+  "experiment": "exp07",
+  "title": "Eight-model operator-generalization comparison (Lorenz)",
+  "paper": {
+    "section": "4.5",
+    "figures": ["Fig.11"],
+    "tables": ["Tab.3", "Table C.6 exp7"],
+    "reported": {"FDON-opt": {"params": 58709, "mse_mean": 8.5306, "nrmse_mean": 0.3711}}
+  },
+  "data": {
+    "system": "lorenz",
+    "cache": "data/opgen/ds_seed{seed}_x16.npz",
+    "rho_train": [26, 28, 30],
+    "rho_test": [25, 27, 31],
+    "noise": 0.1,
+    "extra_train_trajectories": 16
+  },
+  "task": {"lookback": 36, "horizon": 36},
+  "embedding": {"d": 12, "tau": 3, "n_token": 3},
+  "model": {
+    "name": "FDONOpt",
+    "params": 58709,
+    "arch": "don",
+    "branch_hidden": [128, 128],
+    "trunk_hidden": [128, 128],
+    "in_fnn": [128],
+    "out_fnn": [128],
+    "fast_opt": true,
+    "cuda_graph": true,
+    "implementation": "fdon/fdon_opt.py"
+  },
+  "training": {
+    "seeds": [2025, 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036, 2037, 2038, 2039, 2040, 2041, 2042, 2043, 2044],
+    "timesnet_seeds": [2025, 2026, 2027, 2028, 2029],
+    "max_epochs": 1000,
+    "early_stop_patience": 20,
+    "batch": 128,
+    "lr": 0.001,
+    "optimizer": "Adam",
+    "scheduler": "ReduceLROnPlateau",
+    "target": "noisy",
+    "combine": "einsum",
+    "baselines": ["LSTM", "GRU", "TCN", "NBEATS", "iTransformer", "TimeXer", "TimesNet"],
+    "baseline_policy": "external code only"
+  },
+  "frozen_results": {
+    "summary": "results/exp07/summary.csv",
+    "per_seed": ["results/exp07/detail.csv", "results/exp07/detail_lstm_gru.csv", "results/exp07/detail_tcn_nbeats_itr_tx.csv", "results/exp07/detail_timesnet.csv", "results/exp07/fdon_opt_w18.csv"],
+    "significance": "results/exp07/significance.txt"
+  },
+  "commands": {
+    "train": "python -m fdon.fdon_opt --name w18_cg128_mt16 --seeds 2025,...,2044 --more-traj 16 --cuda-graph --batch 128 --fast-opt --branch-hidden 128,128 --trunk-hidden 128,128 --target noisy --sched plateau --lr 0.001 --patience 20 --max-epochs 1000 --arch don --in-fnn 128 --out-fnn 128",
+    "verify": "python experiments/exp07_eight_models/plot_task4.py"
+  }
+}

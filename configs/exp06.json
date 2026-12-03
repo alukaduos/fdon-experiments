@@ -1,0 +1,57 @@
+{
+  "schema_version": 2,
+  "experiment": "exp06",
+  "title": "Deepened FDON-nowrap vs window-refitted ESN (MG)",
+  "paper": {
+    "section": "4.4",
+    "figures": ["Fig.10"],
+    "tables": ["Tab.2", "Table C.6 exp6"],
+    "reported": {"amplification_per_LS": {"fdon_nowrap": 1.356, "esn": 3.565}}
+  },
+  "data": {
+    "system": "mg",
+    "train_file": "data/synthetic/mg_data.npz",
+    "test_files": ["data/synthetic/mg_data.npz", "data/synthetic/mg_test_closed.npz"],
+    "train_split": "trajs[0:40]",
+    "val_split": "trajs[40:44]",
+    "test_split_A": "trajs[44:48]",
+    "test_trajectories_B": 16,
+    "noise": 0.0
+  },
+  "task": {"lookback": 196, "horizon": 196, "rolls": 5, "total_steps": 980, "total_LS": 4.9},
+  "embedding": {"d": 28, "tau": 7, "tau_eff_fdon": 7.2846, "n_token": 7, "LS_steps": 200},
+  "model": {
+    "fdon_nowrap": {"params": 619086, "checkpoint": "weights/exp05/mg1ls_full_seed20261101.pt", "best_epoch": 599},
+    "esn_window": {
+      "res_size1": 500,
+      "res_size2": 500,
+      "rho1": 0.9,
+      "rho2": 0.9,
+      "input_scale": 1.0,
+      "inter_scale": 1.0,
+      "alpha1": 0.1,
+      "alpha2": 0.1,
+      "reg_lambda": 0.000001,
+      "seed": 2025,
+      "source": "adapted from WillForEternity/Echo_State_Chaotic_Time-Series",
+      "license_status": "upstream has no LICENSE; source packaging blocked pending A/B/C ruling"
+    }
+  },
+  "training": {
+    "seeds": [2025, 20261101],
+    "fdon_epochs": 600,
+    "esn_fit": "closed-form ridge on 19640 windows",
+    "batch": 128,
+    "lr": 0.001,
+    "optimizer": "Adam (FDON only)"
+  },
+  "frozen_results": {
+    "metrics": "results/exp06/fdnowrap_vs_esn_5roll_metrics.json",
+    "curves": "results/exp06/fdnowrap_vs_esn_5roll_curves.npz",
+    "protocol": "results/exp06/protocol.json"
+  },
+  "commands": {
+    "verify": "python experiments/exp06_esn/plot_compare.py",
+    "note": "run_compare.py training path is conditional on ESN license ruling"
+  }
+}

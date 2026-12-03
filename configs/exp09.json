@@ -1,0 +1,67 @@
+{
+  "schema_version": 2,
+  "experiment": "exp09",
+  "title": "FDON component ablation (Lorenz operator generalization)",
+  "paper": {
+    "section": "4.7.1",
+    "figures": ["Fig.13"],
+    "tables": ["Tab.4", "Table C.6 exp9"],
+    "reported_p_values": {
+      "no_wrap": 7.76e-12,
+      "no_deeponet": 0.00766,
+      "no_fastformer": 0.0199,
+      "no_embed": 0.321,
+      "puremlp": 4.79e-7
+    }
+  },
+  "data": {
+    "system": "lorenz",
+    "cache": "data/opgen/ds_seed{seed}_x16.npz",
+    "rho_train": [26, 28, 30],
+    "rho_test": [25, 27, 31],
+    "noise": 0.1,
+    "extra_train_trajectories": 16
+  },
+  "task": {"lookback": 36, "horizon": 36},
+  "embedding": {"d": 12, "tau": 3, "n_token": 3},
+  "model": {
+    "arms": {
+      "full": {"params": 58709, "arch": "don", "wrapped": true},
+      "no_wrap": {"params": 39949, "arch": "don", "wrapped": false},
+      "no_deeponet": {"params": 59163, "arch": "mlp", "mlp_hidden": [205, 205]},
+      "no_fastformer": {"params": 56777, "arch": "don", "wrapped": true, "fastformer": false},
+      "no_embed": {"params": 58709, "arch": "don", "wrapped": true, "delay_embedding": false},
+      "puremlp": {"params": 58692, "arch": "puremlp", "mlp_hidden": [208, 208]}
+    }
+  },
+  "training": {
+    "seeds": [2025, 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036, 2037, 2038, 2039, 2040, 2041, 2042, 2043, 2044],
+    "max_epochs": 1000,
+    "early_stop_patience": 20,
+    "batch": 128,
+    "lr": 0.001,
+    "optimizer": "Adam",
+    "scheduler": "ReduceLROnPlateau",
+    "cuda_graph": true,
+    "fast_opt": true
+  },
+  "statistics": {
+    "method": "scipy.stats.ttest_rel on 20 paired per-seed MSE values",
+    "recomputed_p_values": {
+      "no_wrap": 7.76485e-12,
+      "no_deeponet": 0.00766218,
+      "no_fastformer": 0.0198521,
+      "no_embed": 0.321279,
+      "puremlp": 4.79307e-7
+    },
+    "note": "frozen ablation_summary.csv keeps the older incomplete-beta p values and must not be overwritten"
+  },
+  "frozen_results": {
+    "summary": "results/exp09/ablation_summary.csv",
+    "per_seed": ["results/exp09/w18_cg128_mt16.csv", "results/exp09/ab_no_wrap.csv", "results/exp09/ab_no_deeponet.csv", "results/exp09/ab_no_fastformer.csv", "results/exp09/ab_no_embed.csv", "results/exp09/ab_puremlp.csv"],
+    "figure": ["results/exp09/ablation_bar_en.pdf", "results/exp09/ablation_bar_en.png"]
+  },
+  "commands": {
+    "verify": "python experiments/exp09_ablation/plot_ablation_en.py"
+  }
+}
